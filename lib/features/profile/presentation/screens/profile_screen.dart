@@ -6,7 +6,9 @@ import '../../../../core/config/app_theme.dart';
 import '../../../../core/utils/phone.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../collaborator/presentation/controllers/dashboard_controller.dart';
+import '../../../auth/data/datasources/auth_remote_data_source_mock.dart';
 import '../../../properties/presentation/controllers/property_list_controller.dart';
+import '../../../trust/presentation/screens/partner_screens.dart';
 import '../../../visits/presentation/controllers/visits_controller.dart';
 
 /// Onglet « Profil » : identité, rôle et déconnexion.
@@ -94,6 +96,27 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
+          if (!user.isPartner) ...[
+            const SizedBox(height: 12),
+            Material(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              child: ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                leading: const Icon(Icons.verified_outlined,
+                    color: AppColors.primary),
+                title: const Text('Mes audits Estora Check'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MyAuditsScreen(buyerId: user.id),
+                  ),
+                ),
+              ),
+            ),
+          ],
           if (AppEnvironment.useMockData) ...[
             const SizedBox(height: 12),
             Container(
@@ -108,6 +131,32 @@ class ProfileScreen extends ConsumerWidget {
                 style: textTheme.bodySmall
                     ?.copyWith(color: AppColors.pendingFg, fontSize: 13),
               ),
+            ),
+          ],
+          if (AppEnvironment.useMockData) ...[
+            const SizedBox(height: 16),
+            Text('Changer de rôle (démonstration)',
+                style: textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final account in AuthRemoteDataSourceMock.demoAccounts)
+                  ChoiceChip(
+                    label: Text(account.roleLabel),
+                    selected: account.id == user.id,
+                    onSelected: (_) async {
+                      await ref.read(authControllerProvider.notifier).verifyOtp(
+                            phone: account.phone,
+                            code: AuthRemoteDataSourceMock.demoCode,
+                          );
+                      ref.invalidate(dashboardControllerProvider);
+                      ref.invalidate(visitsControllerProvider);
+                      ref.invalidate(propertyListControllerProvider);
+                    },
+                  ),
+              ],
             ),
           ],
           const SizedBox(height: 20),

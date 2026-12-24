@@ -33,7 +33,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "ci.estora.estora"
+        // V2 de démonstration : identifiant distinct, pour l'installer à côté de la V1.
+        applicationId = "ci.estora.estora.v2"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

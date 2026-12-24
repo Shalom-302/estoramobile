@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/config/app_theme.dart';
+import '../../../trust/presentation/widgets/trust_badge.dart';
 import '../../domain/entities/property.dart';
 
-/// Badge du statut juridique d'un bien.
+/// Badge d'un bien. Depuis la V2, il affiche le NIVEAU DE CONFIANCE
+/// (voir [TrustBadge]) ; [labelOf] garde l'ancien libellé de la V1.
 ///
 /// Trois familles, chacune avec sa couleur ET son libellé (la couleur
 /// n'est jamais le seul signal) :
@@ -32,37 +33,5 @@ class LegalBadge extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final (Color bg, Color fg, IconData icon) = switch (property.legalStatus) {
-      LegalStatus.verifie
-          when property.documentType == DocumentType.titreFoncier =>
-        (AppColors.titreFoncierBg, AppColors.titreFoncierFg, Icons.verified_user),
-      LegalStatus.verifie =>
-        (AppColors.acdBg, AppColors.acdFg, Icons.verified_user),
-      _ => (AppColors.pendingBg, AppColors.pendingFg, Icons.hourglass_top_rounded),
-    };
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: fg),
-          const SizedBox(width: 5),
-          Text(
-            labelOf(property),
-            style: TextStyle(
-              color: fg,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TrustBadge(property: property);
 }

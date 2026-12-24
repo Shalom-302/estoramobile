@@ -7,7 +7,7 @@ import 'auth_remote_data_source.dart';
 /// Implémentation SIMULÉE de [AuthRemoteDataSource] (aucun backend requis).
 ///
 /// - N'importe quel code à 6 chiffres est accepté (l'écran suggère `123456`).
-/// - Quatre numéros de démonstration ouvrent chacun un rôle différent
+/// - Cinq numéros de démonstration ouvrent chacun un rôle différent
 ///   (voir [demoAccounts]). Tout autre numéro crée un NOUVEAU compte
 ///   acheteur, sans nom : on passe alors par l'étape « Votre nom complet ».
 class AuthRemoteDataSourceMock implements AuthRemoteDataSource {
@@ -39,6 +39,13 @@ class AuthRemoteDataSourceMock implements AuthRemoteDataSource {
       phone: '2250700000004',
       fullName: 'Fatou Diallo',
       roles: ['user'],
+    ),
+    // V2 : étude notariale partenaire (cabinet fictif).
+    UserModel(
+      id: 5,
+      phone: '2250700000005',
+      fullName: 'Étude notariale Riviera (démo)',
+      roles: ['notaire'],
     ),
   ];
 

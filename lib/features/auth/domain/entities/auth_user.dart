@@ -39,6 +39,9 @@ class AuthUser extends Equatable {
 
   bool get isFieldAgent => roles.contains('agent_terrain');
 
+  /// Partenaire agréé (V2) : étude notariale ou géomètre-expert.
+  bool get isPartner => roles.contains('notaire') || roles.contains('geometre');
+
   /// Apporteur d'affaires, agent terrain ou admin : accès à l'espace pro.
   bool get isCollaborator =>
       roles.contains('collaborateur') || isFieldAgent || isAdmin;
@@ -50,6 +53,8 @@ class AuthUser extends Equatable {
   /// Libellé du rôle le plus élevé, affichable tel quel.
   String get roleLabel {
     if (isAdmin) return 'Administrateur';
+    if (roles.contains('notaire')) return 'Notaire partenaire';
+    if (roles.contains('geometre')) return 'Géomètre partenaire';
     if (isFieldAgent) return 'Agent terrain';
     if (roles.contains('collaborateur')) return 'Collaborateur immobilier';
     return 'Acheteur';

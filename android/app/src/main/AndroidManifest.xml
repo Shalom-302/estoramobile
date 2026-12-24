@@ -2,7 +2,7 @@
     <!-- Accès réseau : indispensable en release pour joindre l'API. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="EstoraCI"
+        android:label="EstoraCI V2"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -4,7 +4,7 @@ description: "EstoraCI - achat et vente de terrains et maisons vérifiés en Cô
 publish_to: 'none'
 
 # Version de l'application : <version-marketing>+<build-number>
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.8.1

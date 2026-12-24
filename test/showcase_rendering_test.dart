@@ -15,9 +15,9 @@ void main() {
   setUpAll(() => initializeDateFormatting('fr_FR'));
 
   Property byId(int id) => [
-        ...MockStore.instance.properties,
-        ...MockStore.instance.pendingReview,
-      ].firstWhere((p) => p.id == id);
+    ...MockStore.instance.properties,
+    ...MockStore.instance.pendingReview,
+  ].firstWhere((p) => p.id == id);
 
   void smallPhone(WidgetTester tester) {
     tester.view.physicalSize = const Size(360, 690);
@@ -36,17 +36,20 @@ void main() {
     );
   });
 
-  testWidgets('la carte d\'une villa montre prix, photos et pièces',
-      (tester) async {
+  testWidgets('la carte d\'une villa montre prix, photos et pièces', (
+    tester,
+  ) async {
     smallPhone(tester);
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: PropertyCard(
-              property: byId(1),
-              onTap: () {},
-              onToggleFavorite: () {},
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: PropertyCard(
+                property: byId(1),
+                onTap: () {},
+                onToggleFavorite: () {},
+              ),
             ),
           ),
         ),
@@ -58,7 +61,8 @@ void main() {
     expect(find.text('450\u00A0M\u00A0FCFA'), findsOneWidget);
     expect(find.text('450\u00A0000\u00A0000\u00A0FCFA'), findsOneWidget);
     expect(find.text('562\u00A0500\u00A0FCFA/m²'), findsOneWidget);
-    expect(find.text('Titre Foncier'), findsOneWidget);
+    // V2 : la villa n° 1 a été auditée par un partenaire agréé.
+    expect(find.text('Audité'), findsOneWidget);
     // 5 photos, 4 chambres, 5 salles de bain.
     expect(find.text('5'), findsOneWidget);
     expect(find.text('4 ch.'), findsOneWidget);
@@ -66,18 +70,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('la carte d\'un terrain n\'affiche ni chambres ni compteur',
-      (tester) async {
+  testWidgets('la carte d\'un terrain n\'affiche ni chambres ni compteur', (
+    tester,
+  ) async {
     smallPhone(tester);
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: PropertyCard(
-              // Terrain d'angle : une seule photo.
-              property: byId(9),
-              onTap: () {},
-              onToggleFavorite: () {},
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: PropertyCard(
+                // Terrain d'angle : une seule photo.
+                property: byId(9),
+                onTap: () {},
+                onToggleFavorite: () {},
+              ),
             ),
           ),
         ),
@@ -92,8 +99,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('la fiche détail affiche galerie, équipements et annonceur',
-      (tester) async {
+  testWidgets('la fiche détail affiche galerie, équipements et annonceur', (
+    tester,
+  ) async {
     smallPhone(tester);
     await tester.pumpWidget(
       const ProviderScope(
@@ -129,7 +137,7 @@ void main() {
       'Équipements',
       'Gardiennage 24 h/24',
       'Description',
-      'Statut juridique vérifié',
+      'Audité par un partenaire agréé',
       'Annonceur',
       'Koné Immobilier',
       'Zone : Cocody, Riviera, Assinie',
@@ -144,8 +152,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('sans numéro d\'annonceur, le bouton WhatsApp est masqué',
-      (tester) async {
+  testWidgets('sans numéro d\'annonceur, le bouton WhatsApp est masqué', (
+    tester,
+  ) async {
     smallPhone(tester);
     final store = MockStore.instance;
     final index = store.properties.indexWhere((p) => p.id == 8);

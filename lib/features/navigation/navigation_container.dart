@@ -7,6 +7,7 @@ import '../collaborator/presentation/screens/become_collaborator_screen.dart';
 import '../collaborator/presentation/screens/dashboard_screen.dart';
 import '../profile/presentation/screens/profile_screen.dart';
 import '../properties/presentation/screens/explorer_screen.dart';
+import '../trust/presentation/screens/partner_screens.dart';
 import '../visits/presentation/screens/visits_screen.dart';
 
 /// Coquille de l'application connectée : 5 onglets et leur barre de
@@ -33,14 +34,18 @@ class _NavigationContainerState extends ConsumerState<NavigationContainer> {
     final user = ref.watch(authControllerProvider).user;
     final isCollaborator = user?.isCollaborator ?? false;
     final isAdmin = user?.isAdmin ?? false;
+    // V2 : un partenaire agréé voit ses missions à la place de l'espace pro.
+    final isPartner = user?.isPartner ?? false;
 
     final screens = <Widget>[
       const ExplorerScreen(), // 0
       const ExplorerScreen(favoritesOnly: true), // 1
       const VisitsScreen(), // 2
-      isCollaborator
-          ? const DashboardScreen()
-          : const BecomeCollaboratorScreen(), // 3
+      isPartner
+          ? const PartnerHomeScreen()
+          : isCollaborator
+              ? const DashboardScreen()
+              : const BecomeCollaboratorScreen(), // 3
       if (isAdmin) const AdminScreen(), // 4 (administrateur uniquement)
       const ProfileScreen(), // 4, ou 5 pour un administrateur
     ];
@@ -73,12 +78,19 @@ class _NavigationContainerState extends ConsumerState<NavigationContainer> {
             selectedIcon: Icon(Icons.event_available_rounded),
             label: 'Visites',
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.work_outline_rounded),
-            selectedIcon: const Icon(Icons.work_rounded),
-            label: isAdmin ? 'Pro' : 'Espace pro',
-            tooltip: 'Espace pro',
-          ),
+          if (isPartner)
+            const NavigationDestination(
+              icon: Icon(Icons.assignment_outlined),
+              selectedIcon: Icon(Icons.assignment_rounded),
+              label: 'Missions',
+            )
+          else
+            NavigationDestination(
+              icon: const Icon(Icons.work_outline_rounded),
+              selectedIcon: const Icon(Icons.work_rounded),
+              label: isAdmin ? 'Pro' : 'Espace pro',
+              tooltip: 'Espace pro',
+            ),
           if (isAdmin)
             const NavigationDestination(
               icon: Icon(Icons.admin_panel_settings_outlined),

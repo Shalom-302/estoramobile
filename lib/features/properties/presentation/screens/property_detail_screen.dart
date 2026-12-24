@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/config/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../trust/presentation/widgets/trust_panel.dart';
 import '../../../visits/domain/entities/visit.dart';
 import '../../../visits/presentation/widgets/schedule_visit_sheet.dart';
 import '../../domain/entities/property.dart';
@@ -152,7 +153,7 @@ class _DetailBody extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 20),
-                _LegalStatusCard(property: property),
+                TrustPanel(property: property),
                 const SizedBox(height: 20),
                 Text('Annonceur', style: textTheme.titleMedium),
                 const SizedBox(height: 10),
@@ -520,102 +521,6 @@ class _Characteristics extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-/// Encart « Statut juridique » : document présenté, date du contrôle et
-/// points vérifiés. Sa couleur suit le résultat de la vérification.
-class _LegalStatusCard extends StatelessWidget {
-  const _LegalStatusCard({required this.property});
-
-  final Property property;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final verified = property.isVerified;
-    final fg = verified ? AppColors.acdFg : AppColors.pendingFg;
-    final bg = verified ? AppColors.acdBg : AppColors.pendingBg;
-
-    final checklist = verified
-        ? <String>[
-            '${property.documentType.shortLabel} disponible et contrôlé',
-            if (property.verificationNote != null) property.verificationNote!,
-            '${property.documentsCount} justificatifs au dossier',
-          ]
-        : <String>[
-            if (property.verificationNote != null) property.verificationNote!,
-            '${property.documentsCount} justificatifs reçus, contrôle à terminer',
-          ];
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                verified ? Icons.verified_user : Icons.hourglass_top_rounded,
-                color: fg,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  verified
-                      ? 'Statut juridique vérifié'
-                      : 'Vérification juridique en cours',
-                  style: AppTheme.display(size: 16, color: fg),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            property.documentType.label,
-            style: textTheme.bodyLarge
-                ?.copyWith(fontWeight: FontWeight.w600, color: fg),
-          ),
-          if (property.verifiedAt != null)
-            Text(
-              'Contrôlé par EstoraCI le ${Formatters.date(property.verifiedAt!)}',
-              style: textTheme.bodySmall?.copyWith(color: fg, fontSize: 13),
-            ),
-          const SizedBox(height: 10),
-          for (final line in checklist)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    verified ? Icons.check_circle_rounded : Icons.schedule_rounded,
-                    size: 18,
-                    color: fg,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      line,
-                      style: textTheme.bodyMedium?.copyWith(color: fg),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (!verified)
-            Text(
-              'Ne versez aucun acompte avant la fin de la vérification.',
-              style: textTheme.bodySmall
-                  ?.copyWith(color: fg, fontWeight: FontWeight.w700),
-            ),
-        ],
-      ),
     );
   }
 }
