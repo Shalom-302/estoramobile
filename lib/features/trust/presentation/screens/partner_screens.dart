@@ -186,7 +186,7 @@ class _MissionDetailScreenState extends ConsumerState<MissionDetailScreen> {
           Text(order.propertyTitle, style: textTheme.titleLarge),
           const SizedBox(height: 2),
           Text(
-            '${order.propertyPlace} · demandé par ${order.buyerName}',
+            '${order.propertyPlace} · dossier présenté par ${order.requesterName}',
             style: textTheme.bodySmall,
           ),
           const SizedBox(height: 14),
@@ -288,31 +288,31 @@ class _MissionDetailScreenState extends ConsumerState<MissionDetailScreen> {
 
 /// Liste des audits de l'acheteur connecté (ouverte depuis le Profil).
 class MyAuditsScreen extends ConsumerWidget {
-  const MyAuditsScreen({super.key, required this.buyerId});
+  const MyAuditsScreen({super.key, required this.requesterId});
 
-  final int buyerId;
+  final int requesterId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref
         .watch(trustDemoStoreProvider)
         .orders
-        .where((o) => o.buyerId == buyerId)
+        .where((o) => o.requesterId == requesterId)
         .toList()
         .reversed
         .toList();
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes audits')),
+      appBar: AppBar(title: const Text('Audits de mes biens')),
       body: orders.isEmpty
           ? const Center(
               child: EmptyState(
                 icon: Icons.verified_outlined,
                 title: 'Aucun audit pour le moment',
                 message:
-                    'Commandez un audit depuis la fiche d\'un bien dont le '
-                    'dossier est complet.',
+                    'Demandez un audit depuis la fiche d\'un de vos biens '
+                    'dont le dossier est complet.',
               ),
             )
           : ListView(

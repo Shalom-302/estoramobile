@@ -28,6 +28,12 @@ class TrustDemoStore extends Notifier<TrustState> {
     zone: 'Abidjan',
   );
 
+  /// L'identité des partenaires reste connue d'EstoraCI seule : ni le
+  /// vendeur (risque de corruption) ni l'acheteur ne la voient. Partout
+  /// ailleurs que dans l'administration, on affiche ces libellés.
+  static const anonymousNotary = 'Un notaire agréé';
+  static const anonymousSurveyor = 'Un géomètre agréé';
+
   /// Forfaits : tarifs indicatifs, à fixer après devis des partenaires.
   static const packages = [
     AuditPackage(
@@ -81,8 +87,8 @@ class TrustDemoStore extends Notifier<TrustState> {
           propertyId: 1,
           propertyTitle: 'Villa contemporaine 5 pièces avec piscine',
           propertyPlace: 'Abidjan',
-          buyerId: 4,
-          buyerName: 'Fatou Diallo',
+          requesterId: 2,
+          requesterName: 'Aya Koné',
           package: packages[2],
           conclusion: ReportConclusion.favorable,
           observations:
@@ -103,8 +109,8 @@ class TrustDemoStore extends Notifier<TrustState> {
           propertyId: 9,
           propertyTitle: 'Terrain 600 m² en angle, zone résidentielle',
           propertyPlace: 'Abidjan',
-          buyerId: 4,
-          buyerName: 'Fatou Diallo',
+          requesterId: 2,
+          requesterName: 'Aya Koné',
           package: packages[1],
           done: {
             AuditStep.commande: _ago(days: 6),
@@ -118,19 +124,22 @@ class TrustDemoStore extends Notifier<TrustState> {
       log: [
         AccessLogEntry(
           propertyId: 9,
-          actor: surveyor.name,
+          actor: anonymousSurveyor,
+          realName: surveyor.name,
           action: 'a consulté l\'extrait topographique',
           at: _ago(days: 4, hours: 3),
         ),
         AccessLogEntry(
           propertyId: 9,
-          actor: surveyor.name,
+          actor: anonymousSurveyor,
+          realName: surveyor.name,
           action: 'a déposé son rapport de bornage',
           at: _ago(days: 2),
         ),
         AccessLogEntry(
           propertyId: 1,
-          actor: notary.name,
+          actor: anonymousNotary,
+          realName: notary.name,
           action: 'a déposé son rapport',
           at: _ago(days: 12),
         ),
@@ -150,12 +159,9 @@ class TrustDemoStore extends Notifier<TrustState> {
     return list.isEmpty ? null : list.first;
   }
 
-  /// Audit en cours sur un bien pour cet acheteur.
-  AuditOrder? activeFor(int propertyId, int buyerId) => state.orders
-      .where(
-        (o) =>
-            o.propertyId == propertyId && o.buyerId == buyerId && !o.isFinished,
-      )
+  /// Audit en cours sur un bien (un seul à la fois).
+  AuditOrder? activeOn(int propertyId) => state.orders
+      .where((o) => o.propertyId == propertyId && !o.isFinished)
       .firstOrNull;
 
   /// Niveau de confiance d'un bien.
@@ -235,7 +241,7 @@ class TrustDemoStore extends Notifier<TrustState> {
             status: EvidenceStatus.acceptee,
             sha256: _demoHash(order.id * 10 + 1),
             uploadedAt: surveyorAt,
-            uploadedBy: surveyor.name,
+            uploadedBy: anonymousSurveyor,
           ),
         );
       }
@@ -248,7 +254,7 @@ class TrustDemoStore extends Notifier<TrustState> {
             status: EvidenceStatus.acceptee,
             sha256: _demoHash(order.id * 10 + 2),
             uploadedAt: notaryAt,
-            uploadedBy: notary.name,
+            uploadedBy: anonymousNotary,
           ),
         );
       }
@@ -274,8 +280,8 @@ class TrustDemoStore extends Notifier<TrustState> {
   int order({
     required Property property,
     required AuditPackage package,
-    required int buyerId,
-    required String buyerName,
+    required int requesterId,
+    required String requesterName,
   }) {
     final id = 9100 + state.orders.length;
     state = TrustState(
@@ -286,8 +292,8 @@ class TrustDemoStore extends Notifier<TrustState> {
           propertyId: property.id,
           propertyTitle: property.title,
           propertyPlace: property.place,
-          buyerId: buyerId,
-          buyerName: buyerName,
+          requesterId: requesterId,
+          requesterName: requesterName,
           package: package,
           done: {AuditStep.commande: DateTime.now()},
         ),
@@ -310,28 +316,43 @@ class TrustDemoStore extends Notifier<TrustState> {
         observations: 'Titre authentique, aucune inscription relevée.',
       );
     }
-    final actor = switch (next) {
-      AuditStep.paiement => ('EstoraCI', 'a confirmé le paiement du forfait'),
-      AuditStep.geometre => ('EstoraCI', 'a transmis le dossier au géomètre'),
+    final (String actor, String? realName, String action) = switch (next) {
+      AuditStep.paiement => (
+        'EstoraCI',
+        null,
+        'a confirmé le paiement du forfait',
+      ),
+      AuditStep.geometre => (
+        'EstoraCI',
+        null,
+        'a transmis le dossier au géomètre',
+      ),
       AuditStep.rapportGeometre => (
+        anonymousSurveyor,
         surveyor.name,
         'a déposé son rapport de bornage',
       ),
-      AuditStep.notaire => ('EstoraCI', 'a transmis le dossier au notaire'),
-      _ => ('EstoraCI', 'a clôturé l\'audit'),
+      AuditStep.notaire => (
+        'EstoraCI',
+        null,
+        'a transmis le dossier au notaire',
+      ),
+      _ => ('EstoraCI', null, 'a clôturé l\'audit'),
     };
     _replace(
       order.copyWith(done: {...order.done, next: DateTime.now()}),
       AccessLogEntry(
         propertyId: order.propertyId,
-        actor: actor.$1,
-        action: actor.$2,
+        actor: actor,
+        realName: realName,
+        action: action,
         at: DateTime.now(),
       ),
     );
   }
 
   /// Le notaire dépose son rapport : l'audit est clôturé dans la foulée.
+  /// Un rapport déjà déposé ne peut pas être remplacé.
   void submitNotaryReport({
     required int orderId,
     required ReportConclusion conclusion,
@@ -352,7 +373,8 @@ class TrustDemoStore extends Notifier<TrustState> {
       ),
       AccessLogEntry(
         propertyId: order.propertyId,
-        actor: notary.name,
+        actor: anonymousNotary,
+        realName: notary.name,
         action: 'a déposé son rapport (${conclusion.label.toLowerCase()})',
         at: now,
       ),
@@ -363,6 +385,7 @@ class TrustDemoStore extends Notifier<TrustState> {
   void logAccess({
     required int propertyId,
     required String actor,
+    String? realName,
     required String docLabel,
   }) {
     state = TrustState(
@@ -372,6 +395,7 @@ class TrustDemoStore extends Notifier<TrustState> {
         AccessLogEntry(
           propertyId: propertyId,
           actor: actor,
+          realName: realName,
           action: 'a consulté « $docLabel »',
           at: DateTime.now(),
         ),

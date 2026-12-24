@@ -42,8 +42,8 @@ class _AuditOrderSheetState extends ConsumerState<_AuditOrderSheet> {
         .order(
           property: widget.property,
           package: _selected,
-          buyerId: user.id,
-          buyerName: user.displayName,
+          requesterId: user.id,
+          requesterName: user.displayName,
         );
     Navigator.of(context).pop(id);
   }
@@ -67,9 +67,10 @@ class _AuditOrderSheetState extends ConsumerState<_AuditOrderSheet> {
                   Text('Audit Estora Check', style: textTheme.titleLarge),
                   const SizedBox(height: 4),
                   Text(
-                    'Un notaire et un géomètre agréés contrôlent le bien et '
-                    'signent leur rapport. EstoraCI organise et conserve les '
-                    'preuves.',
+                    'EstoraCI désigne un notaire agréé, qui contrôle votre '
+                    'bien et signe son rapport. Vous ne connaîtrez pas son '
+                    'identité : c\'est ce qui rend le résultat crédible pour '
+                    'les acheteurs.',
                     style: textTheme.bodyMedium?.copyWith(
                       color: AppColors.textSecondary,
                     ),

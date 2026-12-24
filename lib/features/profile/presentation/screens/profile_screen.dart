@@ -96,7 +96,8 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          if (!user.isPartner) ...[
+          // Seul le vendeur (collaborateur) demande des audits.
+          if (user.isCollaborator && !user.isPartner) ...[
             const SizedBox(height: 12),
             Material(
               color: AppColors.surface,
@@ -105,13 +106,15 @@ class ProfileScreen extends ConsumerWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                leading: const Icon(Icons.verified_outlined,
-                    color: AppColors.primary),
-                title: const Text('Mes audits Estora Check'),
+                leading: const Icon(
+                  Icons.verified_outlined,
+                  color: AppColors.primary,
+                ),
+                title: const Text('Audits de mes biens'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => MyAuditsScreen(buyerId: user.id),
+                    builder: (_) => MyAuditsScreen(requesterId: user.id),
                   ),
                 ),
               ),
@@ -128,15 +131,19 @@ class ProfileScreen extends ConsumerWidget {
               child: Text(
                 'Mode démonstration : les biens, visites et commissions '
                 'affichés sont des exemples enregistrés dans l\'application.',
-                style: textTheme.bodySmall
-                    ?.copyWith(color: AppColors.pendingFg, fontSize: 13),
+                style: textTheme.bodySmall?.copyWith(
+                  color: AppColors.pendingFg,
+                  fontSize: 13,
+                ),
               ),
             ),
           ],
           if (AppEnvironment.useMockData) ...[
             const SizedBox(height: 16),
-            Text('Changer de rôle (démonstration)',
-                style: textTheme.titleSmall),
+            Text(
+              'Changer de rôle (démonstration)',
+              style: textTheme.titleSmall,
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -147,7 +154,9 @@ class ProfileScreen extends ConsumerWidget {
                     label: Text(account.roleLabel),
                     selected: account.id == user.id,
                     onSelected: (_) async {
-                      await ref.read(authControllerProvider.notifier).verifyOtp(
+                      await ref
+                          .read(authControllerProvider.notifier)
+                          .verifyOtp(
                             phone: account.phone,
                             code: AuthRemoteDataSourceMock.demoCode,
                           );

@@ -5,9 +5,9 @@ import '../../../../core/config/app_environment.dart';
 import '../../../../core/config/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/state_views.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/trust_demo_store.dart';
 import '../../domain/trust_entities.dart';
-import '../widgets/trust_badge.dart';
 
 /// Suivi d'un audit Estora Check, étape par étape, comme un suivi de colis.
 class AuditTrackingScreen extends ConsumerWidget {
@@ -38,6 +38,8 @@ class AuditTrackingScreen extends ConsumerWidget {
     }
 
     final next = order.nextStep;
+    // Le nom des partenaires n'est montré qu'à l'administration.
+    final isAdmin = ref.watch(authControllerProvider).user?.isAdmin ?? false;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Suivi d\'audit')),
@@ -90,10 +92,14 @@ class AuditTrackingScreen extends ConsumerWidget {
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
-            child: AuditTimeline(order: order),
+            child: AuditTimeline(order: order, showPartnerNames: isAdmin),
           ),
           const SizedBox(height: 16),
-          const PaymentWarningBanner(),
+          Text(
+            'Le notaire et le géomètre sont désignés par EstoraCI. Leur '
+            'identité ne vous est pas communiquée.',
+            style: textTheme.bodySmall,
+          ),
           if (AppEnvironment.useMockData && next != null) ...[
             const SizedBox(height: 16),
             OutlinedButton.icon(
@@ -172,15 +178,15 @@ class _ResultCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Rapport signé par ${TrustDemoStore.notary.name}, scellé dans le '
-            'coffre-fort de preuves.',
+            'Rapport signé par un notaire agréé désigné par EstoraCI, '
+            'scellé dans le coffre-fort de preuves.',
             style: textTheme.bodySmall?.copyWith(color: fg, fontSize: 13),
           ),
           if (ok) ...[
             const SizedBox(height: 8),
             Text(
-              'Étape suivante : verser le prix sur le compte séquestre du '
-              'notaire, depuis la fiche du bien.',
+              'Le badge « Audité » est maintenant visible par tous les '
+              'acheteurs sur la fiche du bien.',
               style: textTheme.bodySmall?.copyWith(
                 color: fg,
                 fontSize: 13,
@@ -196,7 +202,15 @@ class _ResultCard extends StatelessWidget {
 
 /// Frise verticale des étapes d'un audit.
 class AuditTimeline extends StatelessWidget {
-  const AuditTimeline({super.key, required this.order});
+  const AuditTimeline({
+    super.key,
+    required this.order,
+    this.showPartnerNames = false,
+  });
+
+  /// Vrai pour l'administration seulement : ailleurs, les partenaires
+  /// restent anonymes.
+  final bool showPartnerNames;
 
   final AuditOrder order;
 
@@ -272,13 +286,16 @@ class AuditTimeline extends StatelessWidget {
     );
   }
 
-  static String _actor(AuditStep step) => switch (step) {
-    AuditStep.geometre ||
-    AuditStep.rapportGeometre => ' · ${TrustDemoStore.surveyor.name}',
-    AuditStep.notaire ||
-    AuditStep.rapportNotaire => ' · ${TrustDemoStore.notary.name}',
-    _ => '',
-  };
+  String _actor(AuditStep step) {
+    if (!showPartnerNames) return '';
+    return switch (step) {
+      AuditStep.geometre ||
+      AuditStep.rapportGeometre => ' · ${TrustDemoStore.surveyor.name}',
+      AuditStep.notaire ||
+      AuditStep.rapportNotaire => ' · ${TrustDemoStore.notary.name}',
+      _ => '',
+    };
+  }
 }
 
 class _Dot extends StatelessWidget {

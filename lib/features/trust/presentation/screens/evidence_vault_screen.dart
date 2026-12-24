@@ -10,9 +10,10 @@ import '../../domain/trust_entities.dart';
 
 /// Coffre-fort de preuves d'un bien.
 ///
-/// Tout le monde voit QUELLES pièces existent, leur empreinte et leur date
-/// de dépôt. Seuls le collaborateur, l'administration et le partenaire
-/// désigné peuvent les ouvrir, et chaque ouverture est inscrite au journal.
+/// Réservé au vendeur, à l'administration et au partenaire désigné : un
+/// acheteur n'y accède jamais (données personnelles du propriétaire).
+/// Chaque ouverture d'une pièce est inscrite au journal, où les partenaires
+/// apparaissent sans leur nom, sauf pour l'administration.
 class EvidenceVaultScreen extends ConsumerWidget {
   const EvidenceVaultScreen({super.key, required this.property});
 
@@ -55,7 +56,11 @@ class EvidenceVaultScreen extends ConsumerWidget {
               onOpen: () {
                 store.logAccess(
                   propertyId: property.id,
-                  actor: user!.displayName,
+                  // Un partenaire reste anonyme dans le journal.
+                  actor: user!.isPartner
+                      ? TrustDemoStore.anonymousNotary
+                      : user.displayName,
+                  realName: user.isPartner ? user.displayName : null,
                   docLabel: doc.label,
                 );
                 ScaffoldMessenger.of(context)
@@ -102,7 +107,11 @@ class EvidenceVaultScreen extends ConsumerWidget {
                         Icons.history_rounded,
                         color: AppColors.textSecondary,
                       ),
-                      title: Text('${entry.actor} ${entry.action}'),
+                      title: Text(
+                        '${entry.actor}'
+                        '${user.isAdmin && entry.realName != null ? ' (${entry.realName})' : ''}'
+                        ' ${entry.action}',
+                      ),
                       subtitle: Text(Formatters.dateTime(entry.at)),
                     ),
                 ],

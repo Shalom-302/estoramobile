@@ -1,4 +1,5 @@
 import 'package:estora/features/properties/domain/entities/property.dart';
+import 'package:estora/features/properties/presentation/screens/property_detail_screen.dart';
 import 'package:estora/features/trust/data/trust_demo_store.dart';
 import 'package:estora/features/trust/domain/trust_entities.dart';
 import 'package:estora/features/trust/presentation/screens/audit_tracking_screen.dart';
@@ -38,8 +39,8 @@ void main() {
     final id = store.order(
       property: terrain,
       package: TrustDemoStore.packages[1],
-      buyerId: 4,
-      buyerName: 'Fatou Diallo',
+      requesterId: 3,
+      requesterName: 'Koffi Yao',
     );
     AuditOrder order() => container
         .read(trustDemoStoreProvider)
@@ -51,7 +52,7 @@ void main() {
       store.advance(id);
     }
     expect(store.levelOf(terrain), TrustLevel.dossierComplet);
-    expect(store.activeFor(8, 4)?.id, id);
+    expect(store.activeOn(8)?.id, id);
 
     final sealedBefore = store
         .documentsOf(terrain)
@@ -99,8 +100,8 @@ void main() {
     final id = store.order(
       property: byId(8),
       package: TrustDemoStore.packages[0],
-      buyerId: 4,
-      buyerName: 'Fatou Diallo',
+      requesterId: 3,
+      requesterName: 'Koffi Yao',
     );
     final order = container
         .read(trustDemoStoreProvider)
@@ -167,5 +168,34 @@ void main() {
 
     await show(const MissionDetailScreen(orderId: 9002));
     expect(find.text('Déposer mon rapport'), findsOneWidget);
+  });
+
+  testWidgets('un acheteur ne voit que le résultat, jamais le notaire', (
+    tester,
+  ) async {
+    smallPhone(tester);
+    for (final (id, expected) in [
+      (2, 'Ce bien n\'a pas encore été audité par un notaire agréé.'),
+      (1, 'Sécuriser l\'achat chez le notaire'),
+    ]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          child: MaterialApp(home: PropertyDetailScreen(propertyId: id)),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.scrollUntilVisible(
+        find.text(expected),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // Ni commande d'audit, ni dossier, ni nom de cabinet.
+      expect(find.text('Faire auditer ce bien'), findsNothing);
+      expect(find.textContaining('Coffre-fort'), findsNothing);
+      expect(find.textContaining('Riviera (démo)'), findsNothing);
+      expect(find.textContaining('Topo-Lagune'), findsNothing);
+      expect(tester.takeException(), isNull);
+    }
   });
 }

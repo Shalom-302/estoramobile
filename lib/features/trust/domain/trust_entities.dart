@@ -61,12 +61,18 @@ class AccessLogEntry {
   const AccessLogEntry({
     required this.propertyId,
     required this.actor,
+    this.realName,
     required this.action,
     required this.at,
   });
 
   final int propertyId;
+
+  /// Rôle affiché : « Notaire agréé », jamais le nom du cabinet.
   final String actor;
+
+  /// Nom réel du partenaire, visible de l'administration UNIQUEMENT.
+  final String? realName;
   final String action;
   final DateTime at;
 }
@@ -159,8 +165,8 @@ class AuditOrder {
     required this.propertyId,
     required this.propertyTitle,
     required this.propertyPlace,
-    required this.buyerId,
-    required this.buyerName,
+    required this.requesterId,
+    required this.requesterName,
     required this.package,
     required this.done,
     this.conclusion,
@@ -171,8 +177,8 @@ class AuditOrder {
   final int propertyId;
   final String propertyTitle;
   final String propertyPlace;
-  final int buyerId;
-  final String buyerName;
+  final int requesterId;
+  final String requesterName;
   final AuditPackage package;
 
   /// Étapes franchies, avec leur date.
@@ -225,8 +231,8 @@ class AuditOrder {
       propertyId: propertyId,
       propertyTitle: propertyTitle,
       propertyPlace: propertyPlace,
-      buyerId: buyerId,
-      buyerName: buyerName,
+      requesterId: requesterId,
+      requesterName: requesterName,
       package: package,
       done: done ?? this.done,
       conclusion: conclusion ?? this.conclusion,
